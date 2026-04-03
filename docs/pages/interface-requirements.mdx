@@ -1,0 +1,74 @@
+# Interface Requirements
+
+## User Interface (UI)
+
+### IR-UI-01 — Home / Game Selection Screen
+- Displays a visually distinct card grid of available games.
+- Each card shows: game name, thumbnail image, difficulty badge, rehabilitation focus tag, and a "Play" CTA button.
+- A persistent top navigation bar shows the HandPlay logo, user avatar/name, and links to Dashboard and Achievements.
+
+### IR-UI-02 — Game Screen
+- Full-viewport canvas occupies 100% of the screen.
+- A translucent HUD overlay in the top-right corner shows: elapsed time, current score, and gesture confidence level.
+- A camera preview (picture-in-picture, bottom-left) shows the live webcam feed with the MediaPipe hand skeleton drawn in real time.
+- An "End Session" button is visible at all times, positioned in a corner that does not overlap the main play field.
+- A "Pause" button pauses the game and freezes the timer; the webcam continues running.
+
+### IR-UI-03 — Progress Dashboard
+- Responsive layout with summary stat cards at the top (total sessions, total time, streak, improvement rate).
+- Chart panel with a tab bar: Accuracy | Speed | Duration | Score.
+- Date-range selector: Last 7 days / 30 days / 90 days / Custom.
+- Game filter dropdown to isolate data by game type.
+- Activity heatmap calendar below the charts.
+- Export button (CSV / PDF).
+
+### IR-UI-04 — Achievements Screen
+- Grid of achievement cards sorted by: Unlocked first (by date), then Locked (by progress % descending).
+- Each card shows icon, name, description, and a progress bar or "Unlocked on [date]" badge.
+
+### IR-UI-05 — Onboarding & Camera Consent
+- First-time users see a 3-step modal walkthrough before camera access is requested:
+  1. What HandPlay does
+  2. What data is collected and why
+  3. Camera access request with explicit "Allow" and "Deny" buttons
+- "Deny" routes to a static page explaining that camera access is required.
+
+---
+
+## API Interface
+
+The complete REST API is defined in the [OpenAPI 3.1 specification](/api). Summary of interface contracts:
+
+| Endpoint group | Base path | Auth |
+|----------------|-----------|------|
+| Authentication | `/v1/auth` | Public |
+| Game catalogue | `/v1/games` | Bearer JWT |
+| Sessions | `/v1/sessions` | Bearer JWT |
+| Progress | `/v1/progress` | Bearer JWT |
+| Achievements | `/v1/achievements` | Bearer JWT |
+
+All requests and responses use `Content-Type: application/json`.  
+Errors follow a uniform schema: `{ "code": string, "message": string, "details"?: object }`.
+
+---
+
+## Hardware Interface
+
+| Interface | Requirement |
+|-----------|-------------|
+| Webcam | USB or built-in camera; minimum 640 × 480 px at 15 fps; accessed via the browser's `getUserMedia()` WebRTC API. No special drivers required. |
+| GPU | An integrated GPU capable of running WebGL 2.0 is required for MediaPipe WASM inference. Dedicated GPU is beneficial but not required. |
+| Display | Minimum 1024 × 768 px resolution recommended for comfortable gameplay. |
+| Network | Minimum 2 Mbps uplink for reliable gesture event transmission; 10 Mbps recommended. |
+
+---
+
+## Communication Interface
+
+| Protocol | Usage |
+|---------|-------|
+| HTTPS (TLS 1.2+) | All client–server REST API communication |
+| WebRTC (`getUserMedia`) | Local webcam frame capture |
+| WebAssembly (WASM) | MediaPipe Hands inference in-browser |
+| WebGL 2.0 | MediaPipe GPU acceleration and Canvas 2D rendering |
+| WebSockets | Not used in v1.0; reserved for future real-time features |

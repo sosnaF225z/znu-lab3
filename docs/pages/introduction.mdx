@@ -1,0 +1,46 @@
+# Introduction
+
+**Document:** Software Requirements Specification (SRS)  
+**Project:** HandPlay — Gesture-Based Hand Motor Rehabilitation Web Application  
+**Standard:** ISO/IEC/IEEE 29148:2011 — Systems and software engineering — Life cycle processes — Requirements engineering  
+**Version:** 1.0.0  
+**Date:** 2026-04-03  
+**Status:** Draft for review  
+
+---
+
+## Purpose
+
+This Software Requirements Specification (SRS) defines the complete set of functional and non-functional requirements for the **HandPlay** web application. HandPlay is designed to support patients undergoing hand motor rehabilitation by replacing conventional repetitive exercises with engaging arcade-style mini-games controlled entirely through real-time camera-based hand gesture recognition.
+
+The intended audience of this document includes:
+
+| Audience | Use |
+|----------|-----|
+| Development team | Implementation reference |
+| QA engineers | Test plan foundation |
+| Clinical partners | Validation of therapeutic intent |
+| Project managers | Scope, effort, and risk baseline |
+| Patients / end-users | Transparency about data collected |
+
+## Background and Motivation
+
+Hand motor impairment following stroke, injury, or neurological disorder affects millions of people worldwide. Traditional physiotherapy exercises are frequently monotonous, leading to low patient adherence and suboptimal recovery outcomes. Research consistently demonstrates that **game-based rehabilitation** (gamification of motor therapy) improves patient motivation, session duration, and long-term consistency.
+
+HandPlay leverages the **MediaPipe Hands** model running entirely in-browser to detect 21 hand landmarks at up to 30 fps, maps wrist and finger coordinates to game control axes, and records each session's movement data for clinician-readable progress analytics.
+
+## Document Organisation
+
+This SRS is structured to align with **ISO/IEC/IEEE 29148:2011** clause 9.5 (SRS content requirements):
+
+1. [Scope](/scope) — product boundaries and objectives  
+2. [Stakeholders](/stakeholders) — roles and interests  
+3. [System Overview](/docs/system-overview) — architecture and context  
+4. [Functional Requirements](/functional-requirements) — what the system shall do  
+5. [Non-Functional Requirements](/non-functional-requirements) — quality attributes  
+6. [Interface Requirements](/interface-requirements) — UI, API, and hardware interfaces  
+7. [Data Model](/data-model) — key entities and relationships  
+8. [Constraints](/constraints) — design and regulatory constraints  
+9. [Schedule](/schedule) — milestones and budget estimate  
+10. [Glossary](/glossary) — terms and abbreviations  
+11. [API Reference](/api) — full OpenAPI 3.1 specification  

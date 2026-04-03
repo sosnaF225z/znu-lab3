@@ -1,0 +1,139 @@
+# Data Model
+
+## Entity-Relationship Overview
+
+```
+users
+  │
+  ├─── sessions ────── gesture_events
+  │         │
+  │         └───── session_metrics
+  │
+  └─── user_achievements ──── achievements
+```
+
+---
+
+## Table Definitions
+
+### `users`
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| `id` | UUID | PK, NOT NULL | Auto-generated identifier |
+| `email` | VARCHAR(255) | UNIQUE, NOT NULL | Login identifier |
+| `password_hash` | VARCHAR(255) | NOT NULL | bcrypt hash |
+| `full_name` | VARCHAR(200) | NOT NULL | Display name |
+| `date_of_birth` | DATE | NULL | Optional demographic |
+| `affected_hand` | ENUM('left','right','both') | NOT NULL | Rehabilitation target |
+| `created_at` | TIMESTAMPTZ | NOT NULL, DEFAULT NOW() | Registration timestamp |
+| `deleted_at` | TIMESTAMPTZ | NULL | Soft-delete for GDPR erasure |
+
+---
+
+### `sessions`
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| `id` | UUID | PK, NOT NULL | Session identifier |
+| `user_id` | UUID | FK → users.id | Owner |
+| `game_id` | VARCHAR(50) | NOT NULL | Reference to game catalogue |
+| `hand` | ENUM('left','right') | NOT NULL | Hand used in this session |
+| `status` | ENUM('active','completed','abandoned','timeout') | NOT NULL | Lifecycle state |
+| `score` | INTEGER | NULL | Final game score |
+| `started_at` | TIMESTAMPTZ | NOT NULL | Session start UTC |
+| `ended_at` | TIMESTAMPTZ | NULL | Session end UTC |
+| `duration_s` | INTEGER | NULL | Computed: ended_at − started_at |
+| `end_reason` | ENUM('completed','abandoned','timeout') | NULL | — |
+
+---
+
+### `gesture_events`
+
+Stores raw batches received from the client. High-volume table — partitioned by month.
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| `id` | BIGSERIAL | PK | Auto-increment |
+| `session_id` | UUID | FK → sessions.id | Parent session |
+| `client_timestamp_ms` | BIGINT | NOT NULL | Client-side epoch ms |
+| `server_received_at` | TIMESTAMPTZ | NOT NULL, DEFAULT NOW() | Server ingest time |
+| `landmarks` | JSONB | NOT NULL | Full 21-point landmark map |
+| `gesture_type` | VARCHAR(20) | NULL | Classified gesture |
+| `confidence` | FLOAT4 | NULL | MediaPipe detection confidence |
+
+Indexes: `(session_id, client_timestamp_ms)` composite, `(server_received_at)` for partition pruning.
+
+---
+
+### `session_metrics`
+
+One row per completed session, computed by the Metrics Aggregator.
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| `session_id` | UUID | PK, FK → sessions.id | 1-to-1 with sessions |
+| `gesture_accuracy_pct` | FLOAT4 | — | % frames with confidence ≥ 0.90 |
+| `average_speed_cm_per_s` | FLOAT4 | — | Mean wrist velocity |
+| `peak_speed_cm_per_s` | FLOAT4 | — | Maximum wrist velocity |
+| `range_of_motion_cm` | FLOAT4 | — | Spatial extent of wrist movement |
+| `gesture_event_count` | INTEGER | — | Total frames captured |
+| `computed_at` | TIMESTAMPTZ | NOT NULL | When metrics were calculated |
+
+---
+
+### `achievements`
+
+Static catalogue table (seeded at deployment).
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| `id` | VARCHAR(50) | PK | Slug, e.g. `steady_hands` |
+| `name` | VARCHAR(100) | NOT NULL | Display name |
+| `description` | TEXT | NOT NULL | Unlock description |
+| `icon_url` | VARCHAR(255) | NOT NULL | Asset path |
+| `eval_rule` | JSONB | NOT NULL | Rule definition for the Achievement Engine |
+
+---
+
+### `user_achievements`
+
+Junction table tracking user unlock state.
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| `user_id` | UUID | FK → users.id | — |
+| `achievement_id` | VARCHAR(50) | FK → achievements.id | — |
+| `unlocked_at` | TIMESTAMPTZ | NOT NULL | First unlock timestamp |
+| PK | (user_id, achievement_id) | — | Composite primary key |
+
+---
+
+## Computed Metrics — Formulas
+
+The following formulas are applied by the Metrics Aggregator after session end:
+
+**Gesture Accuracy (%)**
+```
+accuracy = (frames_with_confidence >= 0.90 / total_frames) × 100
+```
+
+**Average Speed (cm/s)**  
+Wrist pixel displacement is converted to physical distance using the estimated hand size (distance between wrist and middle-finger MCP landmark ≈ 7 cm as a calibration anchor).
+```
+speed_i = distance(wrist_i, wrist_{i-1}) / delta_t_s
+average_speed = mean(speed_i for all i)
+```
+
+**Range of Motion (cm)**
+```
+wrist_positions = [wrist_landmark for all frames]
+range_of_motion = max_euclidean_distance(wrist_positions)
+```
+
+**Improvement Rate (%)**
+```
+baseline_accuracy = mean(accuracy of first 5 sessions)
+current_accuracy  = mean(accuracy of last 5 sessions)
+improvement_rate  = ((current_accuracy - baseline_accuracy) / baseline_accuracy) × 100
+```

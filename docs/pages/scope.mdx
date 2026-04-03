@@ -1,0 +1,60 @@
+# Scope
+
+## Product Name
+
+**HandPlay** — Hand Motor Rehabilitation through Gesture-Controlled Arcade Gaming
+
+## Product Statement
+
+HandPlay is a **browser-based web application** in which patients with reduced hand motor function select and play simple arcade mini-games whose characters are controlled exclusively by the movement of the patient's hand captured through the device's webcam. The system requires no additional hardware beyond a standard computer or tablet with a camera.
+
+## Objectives
+
+| ID | Objective |
+|----|-----------|
+| OBJ-01 | Enable gesture-based game control without physical peripherals |
+| OBJ-02 | Provide a catalogue of ≥ 4 simple arcade games covering multiple rehabilitation axes (range of motion, speed, precision, finger dexterity) |
+| OBJ-03 | Persist all session data (duration, score, gesture metrics) for longitudinal analysis |
+| OBJ-04 | Visualise individual rehabilitation progress through interactive charts |
+| OBJ-05 | Motivate consistent usage via an achievement and streak system |
+| OBJ-06 | Allow clinicians or patients to export progress data |
+
+## In Scope
+
+- Patient account registration and authentication (JWT-based)
+- Real-time hand landmark detection via MediaPipe Hands in-browser (WebGL/WASM)
+- Mapping of hand coordinate axes to game character movement
+- Arcade game engine (client-side HTML5 Canvas) for ≥ 4 initial games
+- REST API backend (Node.js / Python FastAPI) for session and metric persistence
+- PostgreSQL data store for session events and user profiles
+- Progress dashboard with time-series charts (accuracy, speed, session duration)
+- Achievement system with ≥ 10 milestones
+- Responsive design for desktop and tablet (≥ 768 px viewport)
+- GDPR-compliant data handling and consent flow
+
+## Out of Scope
+
+- Native mobile applications (iOS / Android)
+- Multiplayer or social features
+- Clinician-side administration panel (planned for v2.0)
+- Integration with Electronic Health Record (EHR) systems
+- Automated diagnosis or clinical decision support
+- Offline / PWA mode (considered for v1.5)
+- Wearable sensor integration
+
+## Assumptions
+
+1. The patient's device has a functional webcam with a resolution of ≥ 640 × 480 px.
+2. The patient uses a modern browser supporting WebRTC and WebAssembly (Chrome ≥ 100, Firefox ≥ 100, Safari ≥ 16, Edge ≥ 100).
+3. Sufficient ambient lighting is available for MediaPipe to detect the hand reliably.
+4. Patients have basic digital literacy to navigate a web application.
+5. The system is not a medical device under EU MDR 2017/745 or US FDA 21 CFR Part 820, as it does not make clinical decisions or provide diagnostic outputs.
+
+## Dependencies
+
+| Dependency | Type | Risk |
+|-----------|------|------|
+| MediaPipe Hands (Google) | Third-party ML library | Medium — API changes may require updates |
+| WebRTC camera API | Browser standard | Low — universally supported |
+| PostgreSQL | Infrastructure | Low |
+| Cloud hosting (e.g., Vercel + Railway) | Infrastructure | Low |

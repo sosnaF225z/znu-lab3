@@ -1,0 +1,95 @@
+# Non-Functional Requirements
+
+Non-functional requirements (NFRs) define the quality attributes the system must exhibit. They are identified by **NFR-XX** and linked to ISO/IEC 25010 quality characteristics where applicable.
+
+---
+
+## NFR-01 — Performance
+
+| ID | Attribute | Requirement |
+|----|-----------|-------------|
+| NFR-01.1 | Gesture latency | Input-to-render latency (gesture detection → canvas update) shall be ≤ 50 ms (p95) on a mid-range device (Intel i5 / equivalent, 8 GB RAM, integrated GPU). |
+| NFR-01.2 | Frame rate | The game canvas shall sustain ≥ 30 fps during active gameplay under the above hardware baseline. |
+| NFR-01.3 | API response time | All REST API endpoints shall respond within **500 ms** (p95) under a load of 100 concurrent sessions. |
+| NFR-01.4 | Gesture ingestion throughput | The gesture ingestion endpoint (`POST /sessions/{id}/gestures`) shall sustain **500 requests/second** at p99 ≤ 200 ms. |
+| NFR-01.5 | Dashboard load | The progress dashboard (including chart data) shall render completely within **3 seconds** on a 10 Mbps connection. |
+
+---
+
+## NFR-02 — Reliability & Availability
+
+| ID | Requirement |
+|----|-------------|
+| NFR-02.1 | The backend API shall maintain ≥ **99.5%** monthly uptime (excluding scheduled maintenance). |
+| NFR-02.2 | Scheduled maintenance windows shall not exceed 2 hours per month and shall be announced ≥ 48 hours in advance. |
+| NFR-02.3 | If the backend becomes temporarily unreachable during a session, the frontend shall buffer gesture events locally (in-memory) for up to **60 seconds** and retry on reconnection without losing session data. |
+| NFR-02.4 | The system shall recover from a server restart without loss of any completed session records. |
+
+---
+
+## NFR-03 — Security
+
+| ID | Requirement |
+|----|-------------|
+| NFR-03.1 | All API communication shall use **TLS 1.2** or higher. |
+| NFR-03.2 | JWT access tokens shall expire after **15 minutes**; refresh tokens after **30 days**. |
+| NFR-03.3 | Passwords shall be hashed using **bcrypt** with a cost factor of ≥ 12. |
+| NFR-03.4 | The API shall enforce **rate limiting**: 60 requests/minute per IP for public endpoints; 300/minute for authenticated endpoints. |
+| NFR-03.5 | Raw video frames shall **never** be transmitted to the server; only derived landmark coordinates shall be sent. |
+| NFR-03.6 | The system shall implement OWASP Top 10 mitigations, including input sanitisation, parameterised queries, and CORS policy enforcement. |
+| NFR-03.7 | All personally identifiable information (PII) at rest shall be encrypted using AES-256. |
+
+---
+
+## NFR-04 — Privacy & Compliance (GDPR)
+
+| ID | Requirement |
+|----|-------------|
+| NFR-04.1 | The system shall display an explicit consent screen before the first webcam activation, explaining data usage. |
+| NFR-04.2 | The system shall provide a data export endpoint allowing users to download all their personal data in JSON format (right of portability). |
+| NFR-04.3 | The system shall provide an account deletion flow that purges all PII within **30 days** of request (right to erasure). |
+| NFR-04.4 | Gesture event data shall be anonymised or deleted after the 12-month retention window. |
+| NFR-04.5 | The privacy policy shall be accessible from every page without authentication. |
+
+---
+
+## NFR-05 — Usability
+
+| ID | Requirement |
+|----|-------------|
+| NFR-05.1 | A new user shall be able to complete registration, select a game, and begin their first session within **5 minutes** without external instruction. |
+| NFR-05.2 | The interface shall comply with **WCAG 2.1 Level AA** accessibility guidelines (colour contrast, keyboard navigation, focus indicators). |
+| NFR-05.3 | All text in the application shall be available in at least **English** and **Ukrainian**. |
+| NFR-05.4 | Font sizes shall be no smaller than **16 px** for body text. |
+| NFR-05.5 | Error messages shall be written in plain language and include corrective actions. |
+
+---
+
+## NFR-06 — Compatibility
+
+| ID | Requirement |
+|----|-------------|
+| NFR-06.1 | The frontend shall be fully functional on the latest two major versions of Chrome, Firefox, Edge, and Safari. |
+| NFR-06.2 | The application shall be responsive and usable on viewports ≥ **768 px** wide (tablet and desktop). |
+| NFR-06.3 | The system shall not require the installation of browser plugins or extensions. |
+
+---
+
+## NFR-07 — Maintainability
+
+| ID | Requirement |
+|----|-------------|
+| NFR-07.1 | The backend codebase shall achieve ≥ **80%** unit test coverage on business logic modules. |
+| NFR-07.2 | The API shall be versioned (URL prefix `/v1`); breaking changes shall be introduced only in a new major version. |
+| NFR-07.3 | Database schema changes shall be managed via reversible migration scripts. |
+| NFR-07.4 | All public functions and API endpoints shall include inline documentation. |
+
+---
+
+## NFR-08 — Scalability
+
+| ID | Requirement |
+|----|-------------|
+| NFR-08.1 | The backend shall be stateless and deployable as horizontally-scaled container instances. |
+| NFR-08.2 | The database schema shall support ≥ **100,000** concurrent registered users without architectural changes. |
+| NFR-08.3 | The system shall support load-balanced deployment across at least 2 availability zones. |

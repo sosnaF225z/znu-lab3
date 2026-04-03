@@ -1,0 +1,88 @@
+# System Overview
+
+## Architecture Context
+
+HandPlay follows a **client-heavy, API-thin** architecture. The computationally intensive gesture recognition runs entirely in the browser to ensure low latency and avoid transmitting raw video to the server. Only derived metadata (landmark coordinates, gesture type, confidence score) is sent to the backend.
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│                         Patient Device (Browser)                 │
+│                                                                  │
+│   ┌─────────────┐    ┌─────────────────┐    ┌────────────────┐  │
+│   │  Webcam /   │───▶│ MediaPipe Hands │───▶│  Game Engine   │  │
+│   │  WebRTC     │    │ (WASM in-browser│    │ (HTML5 Canvas) │  │
+│   └─────────────┘    └────────┬────────┘    └───────┬────────┘  │
+│                               │ landmarks            │ game state│
+│                               ▼                      ▼           │
+│                        ┌─────────────────────────────────────┐  │
+│                        │        React SPA (Vite / TS)        │  │
+│                        │   Gesture Mapper | Dashboard UI     │  │
+│                        └──────────────────┬──────────────────┘  │
+└─────────────────────────────────────────  │ ─────────────────────┘
+                                            │ HTTPS REST (JSON)
+                                            ▼
+┌───────────────────────────────────────────────────────────────┐
+│                       Backend (Node.js / FastAPI)             │
+│                                                               │
+│   ┌─────────────────┐   ┌──────────────┐  ┌───────────────┐  │
+│   │  Auth Service   │   │  Session API │  │ Progress API  │  │
+│   │  (JWT / bcrypt) │   │  (CRUD)      │  │ (Aggregation) │  │
+│   └─────────────────┘   └──────────────┘  └───────────────┘  │
+│                               │                               │
+│                    ┌──────────▼──────────┐                    │
+│                    │    PostgreSQL        │                    │
+│                    │  users | sessions   │                    │
+│                    │  gesture_events     │                    │
+│                    │  achievements       │                    │
+│                    └─────────────────────┘                    │
+└───────────────────────────────────────────────────────────────┘
+```
+
+## Component Descriptions
+
+### Frontend (React SPA)
+
+| Module | Responsibility |
+|--------|---------------|
+| **Camera Module** | Requests webcam permission, feeds frames to MediaPipe |
+| **Gesture Mapper** | Translates wrist/finger landmark coordinates into normalised game input axes |
+| **Game Engine** | HTML5 Canvas render loop; receives gesture axes; updates game state |
+| **Session Manager** | Starts/ends sessions via API; batches and POSTs gesture events every 200 ms |
+| **Dashboard** | Fetches and renders progress charts (Recharts / Chart.js) |
+| **Auth UI** | Login, registration, JWT storage (httpOnly cookie or memory) |
+
+### Backend REST API
+
+Documented in full in the [API Reference](/api). Key service responsibilities:
+
+| Service | Responsibility |
+|---------|---------------|
+| **Auth** | User registration, login, JWT issuance and refresh |
+| **Session Service** | Session lifecycle (start → active → ended), gesture event ingestion |
+| **Metrics Aggregator** | Computes accuracy %, speed cm/s, range of motion from raw landmark batches |
+| **Progress Service** | Time-series aggregation queries, heatmap data, summary statistics |
+| **Achievement Engine** | Rule-based evaluation after each session end; unlocks milestones |
+
+### Data Store (PostgreSQL)
+
+Core tables: `users`, `sessions`, `gesture_events`, `session_metrics`, `achievements`, `user_achievements`.  
+See [Data Model](/docs/data-model) for the full entity-relationship description.
+
+## Key User Flow
+
+```
+1. Patient opens HandPlay in browser
+2. Registers / logs in
+3. Selects a game from the catalogue
+4. Grants webcam permission
+5. Session starts (POST /sessions)
+6. MediaPipe detects hand landmarks at ~30 fps
+7. Gesture Mapper converts landmarks → game input
+8. Game character moves; score accumulates
+9. Every 200 ms: batch of gesture events sent to API
+10. Patient ends game (or timer expires)
+11. Session ends (PATCH /sessions/{id}/end)
+12. Server computes and persists session metrics
+13. Achievement Engine runs; any new milestones are unlocked
+14. Patient views updated dashboard with new data point
+```

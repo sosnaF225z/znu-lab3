@@ -1,0 +1,112 @@
+# Functional Requirements
+
+Requirements are identified by **FR-XX** and prioritised using **MoSCoW**:  
+**M** = Must Have · **S** = Should Have · **C** = Could Have · **W** = Won't Have (this version)
+
+---
+
+## FR-01 — User Authentication
+
+| ID | Priority | Requirement |
+|----|----------|-------------|
+| FR-01.1 | M | The system shall allow a new user to register with email, password, full name, date of birth, and affected hand (left / right / both). |
+| FR-01.2 | M | The system shall authenticate registered users with email and password and return a JWT access token (15-minute expiry) and a refresh token (30-day expiry). |
+| FR-01.3 | M | The system shall allow the client to exchange a valid refresh token for a new access token without re-entering credentials. |
+| FR-01.4 | M | The system shall invalidate refresh tokens on explicit logout. |
+| FR-01.5 | S | The system should enforce password complexity: minimum 8 characters, at least one uppercase letter and one digit. |
+
+**Acceptance Criteria — FR-01.2:**  
+Given a registered user submits correct credentials to `POST /auth/login`, the response shall contain `access_token`, `refresh_token`, and a `user` object within 500 ms (p95).
+
+---
+
+## FR-02 — Game Catalogue
+
+| ID | Priority | Requirement |
+|----|----------|-------------|
+| FR-02.1 | M | The system shall present a selectable catalogue of at least **4** arcade mini-games on the home screen. |
+| FR-02.2 | M | Each game entry shall display its name, description, difficulty level, gesture axes used, and rehabilitation focus area. |
+| FR-02.3 | M | The user shall be able to start a game session by selecting a game and confirming camera access. |
+| FR-02.4 | S | Games should include at a minimum: Snake Classic (x/y), Solo Pong (y), Dodge Asteroids (x/y), Bubble Pop (pinch). |
+| FR-02.5 | C | The system could allow filtering games by rehabilitation focus area. |
+
+---
+
+## FR-03 — Hand Gesture Recognition
+
+| ID | Priority | Requirement |
+|----|----------|-------------|
+| FR-03.1 | M | The system shall use the device webcam and the MediaPipe Hands model to detect hand landmarks at a minimum of **15 fps** on a mid-range device. |
+| FR-03.2 | M | The system shall detect and track all 21 MediaPipe hand landmarks per frame. |
+| FR-03.3 | M | The system shall map normalised wrist landmark (x, y) coordinates to the corresponding game character movement axes. |
+| FR-03.4 | M | The system shall support recognition of the following gesture types: `open_hand`, `fist`, `pinch`, `point`. |
+| FR-03.5 | M | The system shall display a live camera feed overlay with landmark skeleton during active gameplay. |
+| FR-03.6 | S | The system should display a real-time confidence indicator so the patient can adjust their hand position if detection quality is low. |
+| FR-03.7 | M | If hand detection confidence falls below **0.70** for more than 3 consecutive seconds, the game shall pause and prompt the user to reposition their hand. |
+| FR-03.8 | C | The system could support mirrored (selfie) camera mode as default. |
+
+---
+
+## FR-04 — Gameplay
+
+| ID | Priority | Requirement |
+|----|----------|-------------|
+| FR-04.1 | M | Each game shall run in a full-viewport HTML5 Canvas element at a target of **60 fps**. |
+| FR-04.2 | M | Game character position shall update within **50 ms** of a detected gesture coordinate change (input-to-frame latency). |
+| FR-04.3 | M | Each game shall track and display the current score in real time. |
+| FR-04.4 | M | Each game session shall have a configurable duration limit (default: 5 minutes); the session ends automatically when the timer expires. |
+| FR-04.5 | S | The game should increase difficulty (speed, obstacle density) as the player's score increases. |
+| FR-04.6 | S | The game should display a brief tutorial overlay on the first launch of each game type. |
+| FR-04.7 | M | The patient shall be able to end the session manually at any time via a visible "End Session" button. |
+
+---
+
+## FR-05 — Session Tracking
+
+| ID | Priority | Requirement |
+|----|----------|-------------|
+| FR-05.1 | M | The system shall create a session record (via `POST /sessions`) at game start, capturing game ID, hand, and start timestamp. |
+| FR-05.2 | M | The frontend shall batch and transmit gesture landmark events to the server every **200 ms** during an active session. |
+| FR-05.3 | M | On session end, the system shall compute and persist the following session-level metrics: gesture accuracy (%), average movement speed (cm/s), peak speed (cm/s), range of motion (cm), and total gesture event count. |
+| FR-05.4 | M | Each session record shall capture final game score, session duration (seconds), and end reason (`completed` / `abandoned` / `timeout`). |
+| FR-05.5 | M | The system shall store all raw gesture event batches for retrospective analysis with a retention period of **12 months**. |
+
+---
+
+## FR-06 — Progress Dashboard
+
+| ID | Priority | Requirement |
+|----|----------|-------------|
+| FR-06.1 | M | The dashboard shall display the patient's total number of sessions, total play time, current streak (consecutive days), and overall improvement rate. |
+| FR-06.2 | M | The system shall render time-series line charts for the following metrics over a user-selectable date range (7 / 30 / 90 days): gesture accuracy, movement speed, session duration, game score. |
+| FR-06.3 | M | Charts shall be filterable by game type. |
+| FR-06.4 | S | The dashboard should include a weekly activity heatmap calendar. |
+| FR-06.5 | S | The system should allow export of progress data as CSV or PDF. |
+| FR-06.6 | C | The dashboard could display a comparison of the patient's metrics against anonymous aggregate benchmarks for their rehabilitation stage. |
+
+---
+
+## FR-07 — Achievement System
+
+| ID | Priority | Requirement |
+|----|----------|-------------|
+| FR-07.1 | M | The system shall implement at least **10** distinct achievement milestones covering session count, accuracy, speed, streak, and score targets. |
+| FR-07.2 | M | The achievement engine shall evaluate unlock conditions after every session end. |
+| FR-07.3 | M | Newly unlocked achievements shall trigger an in-app notification toast visible to the user. |
+| FR-07.4 | M | The achievements screen shall display locked achievements with current progress percentage. |
+| FR-07.5 | S | Achievement icons should be visually distinct and use medical/game-themed iconography. |
+
+### Predefined Achievements (minimum set)
+
+| ID | Name | Unlock Condition |
+|----|------|-----------------|
+| ACH-01 | First Steps | Complete first session |
+| ACH-02 | Steady Hands | ≥ 80% accuracy in a single session |
+| ACH-03 | Speed Demon | Average speed ≥ 25 cm/s in a session |
+| ACH-04 | Week Warrior | 7-day consecutive play streak |
+| ACH-05 | Marathon | Cumulative play time ≥ 60 minutes |
+| ACH-06 | High Scorer | Score ≥ 5,000 in a single session |
+| ACH-07 | Improving Fast | 20% accuracy improvement vs. first 5 sessions |
+| ACH-08 | All-Rounder | Play all 4 game types at least once |
+| ACH-09 | Pinch Master | Achieve 90% accuracy in Bubble Pop |
+| ACH-10 | Month Strong | 30-day streak |

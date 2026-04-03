@@ -1,0 +1,83 @@
+# Preliminary Schedule & Budget
+
+## Development Phases
+
+The project follows a three-phase iterative delivery aligned with Agile sprints of 2 weeks each.
+
+### Phase 1 — Foundation (Sprints 1–3 · 6 weeks)
+
+| Sprint | Deliverables |
+|--------|-------------|
+| 1 | Project scaffolding (Vite/React, FastAPI/Node, PostgreSQL), CI/CD pipeline, Auth module (register, login, JWT), basic routing |
+| 2 | MediaPipe Hands integration, webcam capture module, real-time landmark overlay, gesture axis mapping |
+| 3 | Game Engine scaffold, Snake Classic game implementation, session start/end API, gesture event ingestion |
+
+**Milestone M1:** A patient can register, play Snake Classic with hand gestures, and the session is persisted.
+
+---
+
+### Phase 2 — Core Features (Sprints 4–7 · 8 weeks)
+
+| Sprint | Deliverables |
+|--------|-------------|
+| 4 | Solo Pong and Dodge Asteroids game implementations, game catalogue API |
+| 5 | Metrics Aggregator (accuracy, speed, range-of-motion computation), session metrics API |
+| 6 | Progress Dashboard — summary stats, time-series charts (accuracy, speed) |
+| 7 | Achievement Engine (10 milestones), achievement unlock notifications, achievements screen |
+
+**Milestone M2:** Full game catalogue, session metrics computed and visualised, achievements active.
+
+---
+
+### Phase 3 — Polish & Launch (Sprints 8–10 · 6 weeks)
+
+| Sprint | Deliverables |
+|--------|-------------|
+| 8 | Bubble Pop game, activity heatmap, CSV/PDF export, i18n (EN + UA) |
+| 9 | Performance optimisation, WCAG 2.1 AA audit and fixes, security review (OWASP Top 10), GDPR consent flow |
+| 10 | End-to-end testing, load testing (100 concurrent sessions), bug fixes, documentation, staging → production deployment |
+
+**Milestone M3 / Launch:** All MVP requirements verified; production deployment complete.
+
+---
+
+## Timeline Summary
+
+```
+Week:  1   2   3   4   5   6   7   8   9  10  11  12  13  14  15  16  17  18  19  20
+       ├───────── Phase 1 ──────────┤────────── Phase 2 ─────────────────┤── Phase 3 ──┤
+       S1      S2      S3      S4      S5      S6      S7      S8      S9      S10
+                       ▲                               ▲                           ▲
+                      M1                             M2                          M3
+```
+
+Total calendar duration: **~20 weeks** (5 months) from project kick-off.
+
+---
+
+## Team Composition
+
+| Role | FTE | Phase |
+|------|-----|-------|
+| Frontend Engineer (React / Canvas) | 2 | All phases |
+| Backend Engineer (Node.js or FastAPI) | 1 | All phases |
+| ML / Integration Engineer (MediaPipe) | 1 | Phase 1–2 |
+| QA Engineer | 1 | Phase 2–3 |
+| UX Designer | 0.5 | Phase 1–2 |
+| Project Manager | 0.5 | All phases |
+
+---
+
+## Budget Estimate (Indicative)
+
+| Category | Estimate (USD) |
+|----------|---------------|
+| Engineering labour (6 FTE × 5 months) | $90,000 – $130,000 |
+| Cloud infrastructure (staging + production, 5 months) | $1,500 – $3,000 |
+| Third-party services (error tracking, analytics, email) | $500 – $1,000 |
+| UX design tools and assets | $500 – $1,000 |
+| Security audit (external) | $3,000 – $5,000 |
+| Contingency (15%) | $14,000 – $21,000 |
+| **Total** | **$109,500 – $161,000** |
+
+> **Note:** Estimates assume mid-market engineering rates. Actual costs will vary by region, team seniority, and procurement model (in-house vs. agency).

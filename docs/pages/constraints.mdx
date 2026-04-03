@@ -1,0 +1,31 @@
+# Constraints
+
+## Design Constraints
+
+| ID | Constraint | Rationale |
+|----|-----------|-----------|
+| DC-01 | The hand gesture recognition model **must** run in-browser (client-side inference) using MediaPipe Hands (WASM + WebGL). | Eliminates the need to transmit raw video to the server; preserves patient privacy; reduces backend compute cost. |
+| DC-02 | The frontend **must** be implemented as a React single-page application (SPA) using TypeScript and Vite. | Team skill alignment; ecosystem compatibility with MediaPipe JS SDK. |
+| DC-03 | The backend API **must** be stateless and containerisable (Docker). | Enables horizontal scaling and CI/CD pipeline compatibility. |
+| DC-04 | The data store **must** be PostgreSQL ≥ 14. | JSONB support for landmark storage; ACID guarantees for session records. |
+| DC-05 | The `gesture_events` table **must** be range-partitioned by month. | Performance and data lifecycle management at scale. |
+| DC-06 | Authentication **must** use JWT with short-lived access tokens and long-lived refresh tokens stored in httpOnly cookies. | OWASP best practice; XSS attack mitigation. |
+| DC-07 | All infrastructure **must** be deployable on a standard cloud provider (AWS / GCP / Azure / Vercel + Railway) without custom hardware. | Cost efficiency; operational simplicity. |
+
+## Regulatory Constraints
+
+| ID | Constraint |
+|----|-----------|
+| RC-01 | The application **must** comply with the **General Data Protection Regulation (GDPR)** as it processes health-related behavioural data of EU residents. A Data Protection Impact Assessment (DPIA) shall be conducted before production launch. |
+| RC-02 | The system **is not** classified as a medical device under EU MDR 2017/745 or US FDA 21 CFR Part 820, as it provides no diagnostic or therapeutic clinical output. This determination shall be reviewed if the scope expands to include clinical recommendations. |
+| RC-03 | The system **must** implement explicit informed consent before accessing the webcam, in accordance with GDPR Article 7 and the ePrivacy Directive. |
+| RC-04 | Data retention policies **must** be documented in the publicly accessible Privacy Policy and enforced technically. |
+
+## Technical Constraints
+
+| ID | Constraint |
+|----|-----------|
+| TC-01 | MediaPipe Hands requires **WebGL 2.0** support in the browser; devices without WebGL 2.0 are not supported. |
+| TC-02 | Webcam access requires the browser to be running in a **secure context** (HTTPS or localhost). |
+| TC-03 | The game canvas uses **2D Canvas API** (not WebGL) for simplicity and broad compatibility. |
+| TC-04 | The frontend bundle size (excluding MediaPipe WASM) **should** not exceed 500 KB gzipped. |
